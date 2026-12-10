@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "metadata": {
+    "version": "0.1.0",
+    "source_base_commit": "e20f2e00655d515b4c7f1f239f46a35a48826154",
+    "issued_at": "2026-12-10T18:13:58+02:00",
+    "changes": "Initial configurable recursive PNG dataset inventory."
+  },
+  "dataset": {
+    "root": null,
+    "class_folders": {
+      "A": "A",
+      "B": "B",
+      "X": "X"
+    },
+    "integration_time_pattern": "^t_int_(?P<value>[0-9]+(?:\\.[0-9]+)?)$",
+    "integration_time_unit": null,
+    "sequence_path_pattern": ".*",
+    "frame_pattern": "^(?:frame[_-]?)?(?P<index>[0-9]+)\\.png$",
+    "require_contiguous_frames": true,
+    "expected_size": null,
+    "allowed_bit_depths": [8, 16],
+    "allowed_color_types": [0],
+    "hash_files": true
+  },
+  "output": {
+    "root": "..\\results",
+    "run_name": "dataset-index"
+  }
+}
