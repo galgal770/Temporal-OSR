@@ -1,11 +1,11 @@
 # Temporal OSR - dataset foundation
 
-- Version: **0.1.0**
-- Source base commit: `e20f2e00655d515b4c7f1f239f46a35a48826154`
-- Issued: `2026-12-10T18:13:58+02:00`
+- Version: **0.1.1**
+- Source base commit: `b880138928a3172d9325ddc2f6329045c2ff577f`
+- Issued: `2026-12-10T18:46:17+02:00`
 
-Changes: configurable recursive PNG indexing, integrity validation, content
-fingerprints, and independent results folders with configuration receipts.
+Changes: Python 3.11 compatibility while retaining junction protection, current
+release identification in run records, and offline wheel installation guidance.
 
 ## What this version does
 
@@ -22,7 +22,7 @@ A/B/X explicitly. It does not infer that every frame of an X sequence is anomalo
 
 ## Install
 
-Python 3.12 or newer is required. Run these commands in the repository using PowerShell:
+Python 3.11 or newer is required. Run these commands in the repository using PowerShell:
 
 ```powershell
 python -m venv .venv
@@ -49,6 +49,32 @@ Optional overrides are captured in the receipt and provenance:
 All relative paths, including overrides, resolve from the configuration file's
 directory, not the current shell directory. No environment-variable substitution
 or implicit path guessing is performed. Results must be outside the dataset root.
+
+### Offline Windows x64 installation with Python 3.11.5
+
+Use a regular application wheel plus a Pillow wheel for `cp311` / `win_amd64`.
+Do not copy an editable installation or a virtual environment from another
+station. The wheel avoids needing setuptools or a compiler on the offline machine.
+
+With the wheels in a `wheels` subdirectory of the transferred bundle:
+
+```powershell
+python --version
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --no-index --disable-pip-version-check --find-links .\wheels temporal-osr==0.1.1
+.\.venv\Scripts\python.exe -m temporal_osr --version
+.\.venv\Scripts\python.exe -m temporal_osr index --config .\dataset.json
+```
+
+Confirm that the first command selects the intended Python 3.11.5 x64
+installation. Edit the bundle's configuration before indexing. Python and the
+PNG dataset are not included in the wheel bundle.
+
+Carry the bundle's release receipt with its artifact hashes and source revision.
+Git is optional at runtime; without repository history, run provenance explicitly
+records Git information as unavailable and still records source-file hashes.
+An uncommitted compatibility build is identified as such rather than assigned a
+fictitious release commit.
 
 ## How discovery handles your folders
 

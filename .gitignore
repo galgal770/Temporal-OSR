@@ -1,9 +1,10 @@
-# Version: 0.1.0
-# Source base commit: e20f2e00655d515b4c7f1f239f46a35a48826154
-# Issued: 2026-12-10T18:13:58+02:00
-# Changes: Keep local dataset configuration and generated indexing results out of source control.
+# Version: 0.1.1
+# Source base commit: b880138928a3172d9325ddc2f6329045c2ff577f
+# Issued: 2026-12-10T18:46:17+02:00
+# Changes: Exclude generated offline bundles as well as local configuration and run results.
 
 /results/
+/offline_bundle/
 /configs/*.local.json
 
 # Byte-compiled / optimized / DLL files

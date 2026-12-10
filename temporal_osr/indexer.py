@@ -1,9 +1,9 @@
 """Discover and validate PNG sequences without assuming fixed directory depth.
 
-Version: 0.1.0
-Source base commit: e20f2e00655d515b4c7f1f239f46a35a48826154
-Issued: 2026-12-10T18:13:58+02:00
-Changes: Ancestor metadata, numeric ordering, lossless PNG inspection, and content fingerprints.
+Version: 0.1.1
+Source base commit: b880138928a3172d9325ddc2f6329045c2ff577f
+Issued: 2026-12-10T18:46:17+02:00
+Changes: Preserve symlink/junction rejection without Python 3.12-only pathlib APIs.
 """
 
 from dataclasses import asdict, dataclass, field
@@ -14,6 +14,7 @@ import logging
 import os
 from pathlib import Path
 import re
+import stat
 import struct
 from typing import Literal
 import warnings
@@ -113,8 +114,15 @@ def _metadata(directory: Path, config: Config) -> tuple[str, str, str]:
     return labels[0], format(value, "f"), folder
 
 
+def _is_link_or_junction(path: Path) -> bool:
+    entry = path.lstat()
+    return stat.S_ISLNK(entry.st_mode) or (
+        os.name == "nt" and entry.st_reparse_tag == stat.IO_REPARSE_TAG_MOUNT_POINT
+    )
+
+
 def _inspect_png(path: Path, index: int, config: Config) -> Frame:
-    if path.is_symlink() or path.is_junction():
+    if _is_link_or_junction(path):
         raise ValueError("Linked image files are not followed.")
     before = path.stat()
     with path.open("rb") as stream:
@@ -173,7 +181,7 @@ def scan_dataset(config: Config, logger: logging.Logger) -> Inventory:
         retained = []
         for name in sorted(directories, key=str.casefold):
             child = directory / name
-            if child.is_symlink() or child.is_junction():
+            if _is_link_or_junction(child):
                 report("error", "LINKED_DIRECTORY", _relative(child, config.dataset_root), "Linked directories are not followed.")
             else:
                 retained.append(name)

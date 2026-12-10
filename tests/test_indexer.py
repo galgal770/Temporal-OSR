@@ -1,9 +1,9 @@
 """Focused tests for the dataset foundation.
 
-Version: 0.1.0
-Source base commit: e20f2e00655d515b4c7f1f239f46a35a48826154
-Issued: 2026-12-10T18:13:58+02:00
-Changes: Validate nested layouts, PNG precision/integrity, reproducible receipts, and failure behavior.
+Version: 0.1.1
+Source base commit: b880138928a3172d9325ddc2f6329045c2ff577f
+Issued: 2026-12-10T18:46:17+02:00
+Changes: Check real Windows junction rejection on Python 3.11 as well as newer runtimes.
 """
 
 from contextlib import redirect_stderr, redirect_stdout
@@ -253,6 +253,32 @@ class IndexerTests(unittest.TestCase):
         self.assertEqual(run.exit_code, 1)
         self.assertFalse((run.directory / "manifest.json").exists())
         self.assertTrue((run.directory / "config.resolved.json").exists())
+
+    @unittest.skipUnless(os.name == "nt", "Windows junction behavior")
+    def test_junction_is_rejected_without_traversing_its_target(self):
+        self.png(self.sequence())
+        target = self.base / "junction-target"
+        target.mkdir()
+        sentinel = self.png(target)
+        link = self.data / "linked-directory"
+        link_text = str(link).replace("'", "''")
+        target_text = str(target).replace("'", "''")
+        created = subprocess.run(
+            [
+                "powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
+                f"$ErrorActionPreference = 'Stop'; New-Item -ItemType Junction -Path '{link_text}' -Target '{target_text}' | Out-Null",
+            ],
+            capture_output=True, text=True, check=False,
+        )
+        self.assertEqual(created.returncode, 0, created.stderr)
+        try:
+            result = scan_dataset(self.config(), self.logger)
+            self.assertTrue(result.has_errors)
+            self.assertIn("LINKED_DIRECTORY", {issue.code for issue in result.issues})
+            self.assertEqual(result.examined_frames, 1)
+            self.assertTrue(sentinel.exists())
+        finally:
+            link.rmdir()
 
     def test_cli_success_and_configuration_failure(self):
         self.png(self.sequence())

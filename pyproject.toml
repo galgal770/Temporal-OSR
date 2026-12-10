@@ -1,7 +1,7 @@
-# Version: 0.1.0
-# Source base commit: e20f2e00655d515b4c7f1f239f46a35a48826154
-# Issued: 2026-12-10T18:13:58+02:00
-# Changes: Package the configurable dataset indexer and its PNG validation dependency.
+# Version: 0.1.1
+# Source base commit: b880138928a3172d9325ddc2f6329045c2ff577f
+# Issued: 2026-12-10T18:46:17+02:00
+# Changes: Support Python 3.11, including the offline station's Python 3.11.5.
 
 [build-system]
 requires = ["setuptools>=75"]
@@ -9,9 +9,9 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "temporal-osr"
-version = "0.1.0"
+version = "0.1.1"
 description = "Reproducible PNG sequence indexing for Temporal OSR"
-requires-python = ">=3.12"
+requires-python = ">=3.11"
 dependencies = ["Pillow>=12.0,<13"]
 
 [project.scripts]

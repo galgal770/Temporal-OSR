@@ -1,9 +1,9 @@
 """Persist independent indexing runs, receipts, and provenance.
 
-Version: 0.1.0
-Source base commit: e20f2e00655d515b4c7f1f239f46a35a48826154
-Issued: 2026-12-10T18:13:58+02:00
-Changes: Immutable run folders, resolved configuration receipts, explicit failure records, and Git/source fingerprints.
+Version: 0.1.1
+Source base commit: b880138928a3172d9325ddc2f6329045c2ff577f
+Issued: 2026-12-10T18:46:17+02:00
+Changes: Keep generated provenance descriptions consistent with the executing release.
 """
 
 from dataclasses import asdict, dataclass
@@ -114,7 +114,7 @@ def run_index(config: Config, overrides: dict[str, str] | None = None) -> RunRes
     receipt = {**settings, "metadata": metadata("Resolved indexing configuration, including defaults and overrides.")}
     _write_json(directory / "config.resolved.json", receipt)
     provenance: dict[str, object] = {
-        "metadata": metadata("Version 0.1.0 dataset indexing run provenance."),
+        "metadata": metadata(f"Version {__version__} dataset indexing run provenance."),
         "status": "running",
         "started_at": started.isoformat(),
         "config_sha256": config_hash,
